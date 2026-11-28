@@ -1,0 +1,27 @@
+# 의존성
+node_modules/
+
+# 환경변수 (항목 설명은 .env.example에만)
+.env
+.env.*
+!.env.example
+
+# SQLite DB 파일
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+jwt-secret.txt
+
+# 빌드 결과
+dist/
+
+# 참고용 기존 과제·실습 사본 (저장소에 넣지 않음)
+Jang_homeWork01_Web_service_architecture-main/
+homeWork02_Web_service_architecture-main/
+homeWork_Web_service_architecture_week09-main/
+
+# 로컬 도구 설정
+.claude/settings.local.json
+.DS_Store
