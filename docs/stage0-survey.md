@@ -69,12 +69,13 @@
 | A6 | 이력 테이블 | `status_history(id, application_id, feedback_id, actor_id, from_status, to_status, reason, created_at)` 한 테이블. 대상 FK 두 개 중 정확히 하나만 채움 (2026-11-28 수정, [schema.md](schema.md)) | 계획서 8장의 엔터티 하나에 맞추면서 실제 FK 검사를 유지. 처음 안이던 `target_type`+`target_id`는 FK를 걸 수 없어 바꿈 |
 | A7 | 상태 값 (DB) | 모집글 `OPEN/CLOSED`, 신청 `PENDING/APPROVED/REJECTED/CANCELLED`, 피드백 `RECEIVED/REVIEWING/APPLIED/ON_HOLD/DELETED` | 과제 2와 같은 영문 대문자 상수 + `CHECK` 제약. 화면에서 한글로 표시 |
 | A8 | 테이블·컬럼명 | `users, recruitments, applications, feedbacks, status_history`, snake_case 컬럼, API 응답은 camelCase | 과제 2 `repository.js`의 `AS camelCase` 규칙 |
-| A9 | 오류 응답 | `{code, message}`; 400 `BAD_INPUT`, 401 `TOKEN_REQUIRED/INVALID_TOKEN/TOKEN_EXPIRED`, 403 `FORBIDDEN`, 404 `NOT_FOUND`, 409 `INVALID_STATE / ALREADY_APPLIED / CAPACITY_FULL / DEADLINE_PASSED / HAS_APPLICATIONS / RECRUITMENT_CLOSED`, 500 `INTERNAL_ERROR` | 두 과제 공통 형식 + 계획서 규칙별 실패 사유 |
+| A9 | 오류 응답 | `{code, message}`; 400 `BAD_INPUT`, 401 `TOKEN_REQUIRED/INVALID_TOKEN/TOKEN_EXPIRED`, 403 `FORBIDDEN`, 404 `NOT_FOUND`, 409 `INVALID_STATE / ALREADY_APPLIED / CAPACITY_FULL / DEADLINE_PASSED / DEADLINE_LOCKED / HAS_APPLICATIONS / RECRUITMENT_CLOSED`, 500 `INTERNAL_ERROR` (`DEADLINE_LOCKED`는 2026-12-03 결정 #29로 추가) | 두 과제 공통 형식 + 계획서 규칙별 실패 사유 |
 | A10 | API 경로 (초안) | `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/me`, `GET/POST /api/recruitments`, `GET/PUT/DELETE /api/recruitments/:id`, `POST /api/recruitments/:id/close`, `POST /api/recruitments/:id/applications`, `GET /api/recruitments/:id/applications`, `POST /api/applications/:id/{approve,reject,cancel}`, `GET /api/me/applications`, `GET/POST /api/recruitments/:id/feedbacks`, `PUT/DELETE /api/feedbacks/:id`, `POST /api/feedbacks/:id/status`, `PUT /api/feedbacks/:id/memo`, `GET /api/{applications,feedbacks}/:id/history` | 과제 2의 “상태 변경은 `POST …/:id/동작`” 규칙 |
 | A11 | 목록 쿼리 | `GET /api/recruitments?search=&sort=latest|deadline&available=true&page=1&limit=10`, 응답 `{items, meta}` | 실습 2의 형식. 잘못된 sort는 latest로 처리 |
 | A12 | 시각 저장 | ISO 8601 UTC 문자열로 저장·비교, 화면에서 한국 시간으로 표시. 신청 마감 입력은 `datetime-local`(KST)을 서버에서 UTC로 변환 | 과제 2의 `strftime('%Y-%m-%dT%H:%M:%fZ')` 형식 |
 | A13 | 테스트 | `node:test` + 과제 2 `fixture` 방식(임시 DB, 포트 0, snapshot 비교, 트리거 실패 주입) | 이미 32건 통과한 도구. 추가 의존성 없음 |
 | A14 | 비밀번호 규칙 | 8~72자, scrypt(salt 16바이트, 키 64바이트) | 과제 2 해시 방식. 길이 상한은 입력 크기 제한용 |
+| A15 | 거절 사유 (2026-12-03 추가) | 공백 제거 후 1~200자, 필수. `applications.reject_reason`과 이력 `reason`에 같은 값 | 결정 #30. 과제 2 승인 취소 사유(5~200자)보다 하한을 낮춰 짧은 사유 허용 |
 
 ## 5. 재사용 파일 경로 (10장 표의 실제 경로)
 

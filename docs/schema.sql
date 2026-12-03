@@ -53,9 +53,13 @@ CREATE TABLE IF NOT EXISTS applications (
   user_id        INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   status         TEXT    NOT NULL DEFAULT 'PENDING'
                  CHECK (status IN ('PENDING','APPROVED','REJECTED','CANCELLED')),
+  -- 거절 사유: 모집자가 입력(필수), 글 종료 일괄 거절은 '모집 종료' (9장 #30)
+  -- 거절은 끝 상태(재신청 불가)라 신청 행에 두고, 같은 값을 이력 reason에도 기록한다
+  reject_reason  TEXT    CHECK (reject_reason IS NULL OR (reject_reason = trim(reject_reason) AND length(reject_reason) BETWEEN 1 AND 200)),
   created_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  UNIQUE (recruitment_id, user_id)   -- 중복 신청 방지, 재신청은 같은 행을 PENDING으로 되돌림
+  UNIQUE (recruitment_id, user_id),  -- 중복 신청 방지, 재신청은 같은 행을 PENDING으로 되돌림
+  CHECK ((status = 'REJECTED') = (reject_reason IS NOT NULL))
 );
 
 CREATE INDEX IF NOT EXISTS idx_applications_user   ON applications(user_id, id DESC);         -- 내 활동
@@ -127,6 +131,14 @@ CREATE TRIGGER IF NOT EXISTS trg_recruitment_capacity_floor
 BEFORE UPDATE OF capacity ON recruitments
 WHEN NEW.capacity < (SELECT COUNT(*) FROM applications WHERE recruitment_id = NEW.id AND status = 'APPROVED')
 BEGIN SELECT RAISE(ABORT, 'CAPACITY_BELOW_APPROVED'); END;
+
+-- 신청 마감 시각이 지나면 마감 일시를 바꿀 수 없다 (9장 #29)
+-- 새 값이 현재 시각 이후인지(#28)는 서비스에서 검사한다
+CREATE TRIGGER IF NOT EXISTS trg_recruitment_deadline_lock
+BEFORE UPDATE OF apply_deadline ON recruitments
+WHEN NEW.apply_deadline <> OLD.apply_deadline
+ AND OLD.apply_deadline <= strftime('%Y-%m-%dT%H:%M:%fZ','now')
+BEGIN SELECT RAISE(ABORT, 'DEADLINE_LOCKED'); END;
 
 -- 작성자는 자기 글에 신청할 수 없다 (9장 #12)
 CREATE TRIGGER IF NOT EXISTS trg_application_not_author
