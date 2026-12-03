@@ -1,0 +1,75 @@
+/* 출처: 과제 1 frontend-vue/src/style.css (색상·카드·폼·버튼). 변경: 상단 메뉴, 상태 배지, 목록·상세 레이아웃 */
+:root {
+  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: #17233a;
+  background: #f2f5f9;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 880px; margin: 0 auto; padding: 28px 20px 60px; }
+h1 { font-size: 26px; margin: 8px 0 18px; letter-spacing: -0.03em; }
+h2 { font-size: 17px; margin: 22px 0 8px; }
+p { line-height: 1.65; }
+a { color: #234d94; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 14px 24px; background: white; border-bottom: 1px solid #dfe5ee;
+}
+.brand { font-weight: 800; letter-spacing: 0.06em; text-decoration: none; color: #17233a; }
+.brand span { font-weight: 600; letter-spacing: 0; color: #416198; margin-left: 6px; }
+.topbar nav { display: flex; align-items: center; gap: 10px; }
+.who { font-size: 14px; color: #3d4d66; }
+
+.card { background: white; border: 1px solid #dfe5ee; border-radius: 14px; padding: 22px; margin-bottom: 16px; }
+.narrow { max-width: 420px; margin: 24px auto; }
+
+label { display: block; font-size: 14px; font-weight: 600; margin: 14px 0; }
+input, textarea {
+  display: block; width: 100%; border: 1px solid #b9c5d6; border-radius: 7px;
+  padding: 10px 11px; margin-top: 6px; font: inherit; font-weight: 400;
+}
+input:disabled { background: #eef1f5; color: #61718a; }
+textarea { min-height: 150px; resize: vertical; }
+label small { display: block; font-weight: 400; margin-top: 4px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+button, .button {
+  display: inline-block; background: #2455ad; border: 0; border-radius: 7px; color: white;
+  padding: 9px 14px; cursor: pointer; font: inherit; font-size: 14px; text-decoration: none; line-height: 1.4;
+}
+button.secondary, .button.secondary { background: #e9eef7; color: #27416c; }
+button.danger { background: #b83b47; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+.owner { border-top: 1px solid #e5e9f0; padding-top: 16px; margin-top: 24px; }
+
+.tabs { display: flex; gap: 6px; margin-bottom: 4px; }
+.tabs button { background: transparent; color: #61718a; border-bottom: 2px solid transparent; border-radius: 0; }
+.tabs button.active { color: #17233a; border-bottom-color: #2455ad; font-weight: 700; }
+
+.error { background: #fde8ea; color: #8a1f2b; padding: 10px 14px; border-radius: 8px; }
+.notice { background: #e6eefb; color: #1f3d73; padding: 10px 14px; border-radius: 8px; }
+small, .muted { color: #61718a; }
+
+.list { list-style: none; padding: 0; margin: 0; }
+.item { padding: 18px 20px; }
+.item-title { font-size: 18px; font-weight: 700; text-decoration: none; }
+.meta-line { margin: 4px 0 0; font-size: 14px; }
+.badges { display: flex; gap: 6px; margin: 8px 0 4px; }
+.badge { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+.badge.open { background: #e3edff; color: #234d94; }
+.badge.ok { background: #e2f5e9; color: #1d6b3c; }
+.badge.warn { background: #fff1d5; color: #7a5410; }
+.badge.closed { background: #e7e9ee; color: #4a5568; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 20px; margin: 0; }
+.facts dt { font-size: 12px; color: #61718a; }
+.facts dd { margin: 2px 0 0; font-weight: 600; }
+.content { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pager { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 12px; }
+
+@media (max-width: 640px) {
+  .row { grid-template-columns: 1fr; }
+  main { padding: 20px 14px; }
+}
