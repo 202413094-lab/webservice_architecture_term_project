@@ -28,12 +28,13 @@
 
 ### 커밋 상태 (2026-12-03 확인)
 
-| 상태 | 파일 |
+| 커밋 | 파일 |
 | --- | --- |
-| 커밋됨 `34e17a2` | `.gitignore`, `docs/plan.md`, `docs/stage0-survey.md`(첫 버전) |
-| **커밋 안 됨** | `docs/schema.sql`(새 파일), `docs/schema.md`(새 파일), `docs/stage0-survey.md`(가정 A2·A6 수정), `docs/handoff.md`(이 문서) |
+| `34e17a2` | `.gitignore`, `docs/plan.md`, `docs/stage0-survey.md`(첫 버전) |
+| `b384944` | `docs/schema.sql`, `docs/schema.md`, `docs/handoff.md`(이 문서), `docs/stage0-survey.md`(가정 A2·A6 수정) |
+| 그다음 커밋 | `docs/handoff.md` 커밋 상태 표 갱신 |
 
-이어받으면 먼저 위 미커밋 파일을 확인하고 커밋할지 사용자에게 묻는다.
+모든 문서가 커밋되어 있다. 원격 저장소는 없고 push하지 않았다. 이어받으면 `git status`로 그 뒤의 변경이 있는지 먼저 확인한다.
 
 ## 3. 파일 지도
 
@@ -134,7 +135,7 @@
 
 ## 10. 다음 할 일
 
-1. 미커밋 파일 커밋 여부를 사용자에게 확인.
+1. GitHub 원격 저장소 연결 여부를 사용자에게 확인 (교수님 열람 권한 필요, 계획서 12장).
 2. Q1~Q4와 JCloud Node 버전 확인.
 3. 사용자가 허락하면 **1단계**: `server/`·`client/` 골격, `server/src/db.js`(schema.sql 반영), 회원가입·로그인, 모집글 CRUD·종료. 넘어가는 기준: 두 계정으로 로그인, 한 계정이 쓴 글을 다른 계정에서 조회, 새로고침 후 유지.
 4. 1단계부터 **AI 활용 기록**을 남긴다 (계획서 10장, 안내문 4쪽): 사용 부분, 수정 내용, 검증 결과.
