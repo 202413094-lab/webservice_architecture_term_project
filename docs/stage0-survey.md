@@ -62,11 +62,11 @@
 | # | 항목 | 가정 | 이유 |
 | --- | --- | --- | --- |
 | A1 | 저장소 구조 | `server/`(Express, ESM) + `client/`(Vue+Vite) + `docs/`. 배포 시 Express가 `client/dist`를 정적 서빙해 프론트·API를 **같은 서버·같은 포트**로 운영 | 과제 1의 두 폴더 구조를 유지하면서, 화면이 상대경로 `/api`만 호출하게 해 “localhost API 호출” 문제(3장 배포 확인)와 CORS를 없앰 |
-| A2 | 새 저장소 위치 | 이 폴더(`웹서비스 설계 텀프로젝트`) 안에 새 폴더를 만들어 git 저장소로 시작. 기존 과제 사본 3개는 저장소에 넣지 않음 | 기존 과제 코드가 그대로 커밋되면 “이름만 바꾼 결과물”로 보일 수 있음 |
+| A2 | 새 저장소 위치 | 이 폴더(`웹서비스 설계 텀프로젝트`)를 저장소 최상위로 사용(2026-11-28 사용자 지시로 `git init`). 기존 과제 사본 3개는 `.gitignore`로 제외 | 기존 과제 코드가 그대로 커밋되면 “이름만 바꾼 결과물”로 보일 수 있음 |
 | A3 | Node 버전 | 24.x (`engines: ">=24 <25"`, 과제 2의 버전 검사 스크립트 재사용) | node:sqlite 사용. JCloud에 Node 24 설치 가능 여부는 5단계 전에 확인 |
 | A4 | 로그인 식별자 | 이메일(로그인) + 닉네임(표시) | 과제 1 방식. 과제 2의 username보다 회원가입 화면에 자연스러움 |
 | A5 | JWT | HS256, `iss`/`aud` 검사, 만료 **2시간**, 프론트는 **sessionStorage** 보관 | 과제 1의 메모리 보관은 새로고침 시 로그아웃돼 시연이 불편. localStorage보다 탭 종료 시 사라지는 sessionStorage가 노출 범위가 작음 |
-| A6 | 이력 테이블 | `status_history(id, target_type 'APPLICATION'|'FEEDBACK', target_id, actor_id, from_status, to_status, reason, created_at)` 한 테이블 | 계획서 8장의 엔터티 하나에 맞춤. 대상별 FK 대신 `target_type` CHECK 제약 |
+| A6 | 이력 테이블 | `status_history(id, application_id, feedback_id, actor_id, from_status, to_status, reason, created_at)` 한 테이블. 대상 FK 두 개 중 정확히 하나만 채움 (2026-11-28 수정, [schema.md](schema.md)) | 계획서 8장의 엔터티 하나에 맞추면서 실제 FK 검사를 유지. 처음 안이던 `target_type`+`target_id`는 FK를 걸 수 없어 바꿈 |
 | A7 | 상태 값 (DB) | 모집글 `OPEN/CLOSED`, 신청 `PENDING/APPROVED/REJECTED/CANCELLED`, 피드백 `RECEIVED/REVIEWING/APPLIED/ON_HOLD/DELETED` | 과제 2와 같은 영문 대문자 상수 + `CHECK` 제약. 화면에서 한글로 표시 |
 | A8 | 테이블·컬럼명 | `users, recruitments, applications, feedbacks, status_history`, snake_case 컬럼, API 응답은 camelCase | 과제 2 `repository.js`의 `AS camelCase` 규칙 |
 | A9 | 오류 응답 | `{code, message}`; 400 `BAD_INPUT`, 401 `TOKEN_REQUIRED/INVALID_TOKEN/TOKEN_EXPIRED`, 403 `FORBIDDEN`, 404 `NOT_FOUND`, 409 `INVALID_STATE / ALREADY_APPLIED / CAPACITY_FULL / DEADLINE_PASSED / HAS_APPLICATIONS / RECRUITMENT_CLOSED`, 500 `INTERNAL_ERROR` | 두 과제 공통 형식 + 계획서 규칙별 실패 사유 |
