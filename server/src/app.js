@@ -1,5 +1,5 @@
 // 출처: 과제 2 src/app.js (createApp 구조, emptyBody, Cache-Control, 오류 응답 형식), 과제 1 app.js (201 + Location, 204 삭제)
-// 변경: 회원가입·모집글·참가 신청 라우트 새로 작성, Vue 빌드 결과를 같은 서버에서 제공 (가정 A1)
+// 변경: 회원가입·모집글·참가 신청·피드백 라우트 새로 작성, Vue 빌드 결과를 같은 서버에서 제공 (가정 A1)
 import express from 'express';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,8 @@ import { createRecruitmentRepository } from './recruitment-repository.js';
 import { createRecruitmentService } from './recruitment-service.js';
 import { createApplicationRepository } from './application-repository.js';
 import { createApplicationService } from './application-service.js';
+import { createFeedbackRepository } from './feedback-repository.js';
+import { createFeedbackService } from './feedback-service.js';
 import { AppError, badInput, missing } from './errors.js';
 import { positiveId } from './validate.js';
 
@@ -32,7 +34,9 @@ export function createApp({ db, secret, clientDir = defaultClientDir, now }) {
   const clock = now ? { now } : undefined;
   const recruitmentRepo = createRecruitmentRepository(db);
   const recruitments = createRecruitmentService(db, recruitmentRepo, clock);
-  const applications = createApplicationService(db, createApplicationRepository(db), recruitmentRepo, clock);
+  const applicationRepo = createApplicationRepository(db);
+  const applications = createApplicationService(db, applicationRepo, recruitmentRepo, clock);
+  const feedbacks = createFeedbackService(db, createFeedbackRepository(db), applicationRepo, recruitmentRepo, clock);
   const requireLogin = auth.middleware;
 
   app.disable('x-powered-by');
@@ -92,6 +96,32 @@ export function createApp({ db, secret, clientDir = defaultClientDir, now }) {
   });
   app.get('/api/applications/:id/history', requireLogin, (req, res) => {
     res.json(applications.history(req.user, positiveId(req.params.id)));
+  });
+
+  // 피드백 (3단계)
+  app.post('/api/recruitments/:id/feedbacks', requireLogin, (req, res) => {
+    const f = feedbacks.submit(req.user, positiveId(req.params.id), req.body);
+    res.status(201).location(`/api/feedbacks/${f.id}`).json(f);
+  });
+  app.get('/api/recruitments/:id/feedbacks', requireLogin, (req, res) => {
+    res.json(feedbacks.list(req.user, positiveId(req.params.id)));
+  });
+  app.get('/api/feedbacks/:id', requireLogin, (req, res) => res.json(feedbacks.get(req.user, positiveId(req.params.id))));
+  app.put('/api/feedbacks/:id', requireLogin, (req, res) => {
+    res.json(feedbacks.edit(req.user, positiveId(req.params.id), req.body));
+  });
+  app.delete('/api/feedbacks/:id', requireLogin, (req, res) => {
+    feedbacks.remove(req.user, positiveId(req.params.id));
+    res.status(204).end();
+  });
+  app.post('/api/feedbacks/:id/status', requireLogin, (req, res) => {
+    res.json(feedbacks.changeStatus(req.user, positiveId(req.params.id), req.body));
+  });
+  app.put('/api/feedbacks/:id/memo', requireLogin, (req, res) => {
+    res.json(feedbacks.setMemo(req.user, positiveId(req.params.id), req.body));
+  });
+  app.get('/api/feedbacks/:id/history', requireLogin, (req, res) => {
+    res.json(feedbacks.history(req.user, positiveId(req.params.id)));
   });
 
   app.use('/api', (_req, _res, next) => next(missing('API')));

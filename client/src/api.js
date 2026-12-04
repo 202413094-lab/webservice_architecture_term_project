@@ -58,5 +58,14 @@ export const applications = {
   cancel: (id) => request(`/applications/${id}/cancel`, { method: 'POST' }),
 };
 
+export const feedbacks = {
+  list: (recruitmentId) => request(`/recruitments/${recruitmentId}/feedbacks`),
+  submit: (recruitmentId, content) => request(`/recruitments/${recruitmentId}/feedbacks`, { method: 'POST', body: { content } }),
+  edit: (id, content) => request(`/feedbacks/${id}`, { method: 'PUT', body: { content } }),
+  remove: (id) => request(`/feedbacks/${id}`, { method: 'DELETE' }),
+  changeStatus: (id, status) => request(`/feedbacks/${id}/status`, { method: 'POST', body: { status } }),
+  setMemo: (id, memo) => request(`/feedbacks/${id}/memo`, { method: 'PUT', body: { memo } }),
+};
+
 // 버튼 표시용. 실제 권한은 서버가 다시 검사한다 (과제 1 canEdit와 같은 원칙)
 export const isAuthor = (r) => Boolean(session.user && r && session.user.id === r.authorId);
