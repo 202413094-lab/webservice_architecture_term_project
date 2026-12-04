@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { recruitments, isAuthor } from '../api.js';
 import { formatDateTime, statusBadges } from '../format.js';
+import ApplySection from '../components/ApplySection.vue';
+import ApplicantList from '../components/ApplicantList.vue';
 
 const props = defineProps({ id: { type: String, required: true } });
 const router = useRouter();
@@ -17,6 +19,10 @@ async function load() {
   catch (e) { r.value = null; error.value = e.message; }
 }
 watch(() => props.id, load, { immediate: true });
+// 신청 상태가 바뀌면 승인 수·정원 마감 표시를 다시 받아 온다 (오류 문구는 건드리지 않음)
+async function refresh() {
+  try { r.value = await recruitments.get(props.id); } catch { /* 상세 오류는 다음 조회에서 표시 */ }
+}
 
 const mine = computed(() => isAuthor(r.value));
 const canDelete = computed(() => r.value?.status === 'OPEN' && r.value.applicationCount === 0);
@@ -77,5 +83,11 @@ function remove() {
       <small v-else class="muted">신청 기록이 있어 삭제할 수 없습니다. 테스트가 끝나면 종료하세요.</small>
     </div>
     <p v-else-if="mine" class="muted">종료된 모집글은 수정하거나 다시 열 수 없습니다.</p>
+  </article>
+  <article v-if="r && mine" class="card">
+    <ApplicantList :recruitment="r" @changed="refresh" />
+  </article>
+  <article v-else-if="r" class="card">
+    <ApplySection :recruitment="r" @changed="refresh" />
   </article>
 </template>

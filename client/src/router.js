@@ -4,6 +4,7 @@ import AuthView from './views/AuthView.vue';
 import RecruitmentListView from './views/RecruitmentListView.vue';
 import RecruitmentDetailView from './views/RecruitmentDetailView.vue';
 import RecruitmentFormView from './views/RecruitmentFormView.vue';
+import MyApplicationsView from './views/MyApplicationsView.vue';
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -14,6 +15,7 @@ export const router = createRouter({
     { path: '/recruitments/new', component: RecruitmentFormView, meta: { requiresLogin: true } },
     { path: '/recruitments/:id(\\d+)', component: RecruitmentDetailView, props: true },
     { path: '/recruitments/:id(\\d+)/edit', component: RecruitmentFormView, props: true, meta: { requiresLogin: true } },
+    { path: '/me/applications', component: MyApplicationsView, meta: { requiresLogin: true } },
     { path: '/:pathMatch(.*)*', redirect: '/recruitments' },
   ],
 });

@@ -15,6 +15,7 @@ function logout() {
     <RouterLink to="/recruitments" class="brand">PLAYTEST <span>모집 · 피드백</span></RouterLink>
     <nav>
       <template v-if="session.user">
+        <RouterLink to="/me/applications" class="button secondary">내 신청</RouterLink>
         <RouterLink to="/recruitments/new" class="button">모집글 쓰기</RouterLink>
         <span class="who">{{ session.user.nickname }}</span>
         <button class="secondary" @click="logout">로그아웃</button>
