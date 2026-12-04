@@ -80,6 +80,19 @@ small, .muted { color: #61718a; }
 .reject-form { width: 100%; }
 .reject-form label { margin: 0; }
 
+.badge.review { background: #ece5fb; color: #4f2f8f; }
+.feedback-form textarea, .feedback textarea { min-height: 110px; }
+.feedback { padding: 14px 0; border-top: 1px solid #e5e9f0; }
+.feedback-list { margin-top: 12px; }
+.feedback-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.feedback .content { margin: 8px 0 0; }
+.feedback .actions { margin-top: 10px; }
+.memo { background: #eef3fb; color: #1f3d73; padding: 8px 12px; border-radius: 8px; margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.memo-form { margin-top: 10px; }
+.memo-form label { margin: 0 0 8px; }
+.memo-form textarea { min-height: 70px; }
+.tabs { flex-wrap: wrap; }
+
 @media (max-width: 640px) {
   .row { grid-template-columns: 1fr; }
   main { padding: 20px 14px; }

@@ -25,6 +25,13 @@ export const APPLICATION_STATUS = {
   CANCELLED: { text: '취소', tone: 'closed' },
 };
 
+export const FEEDBACK_STATUS = {
+  RECEIVED: { text: '접수', tone: 'open' },
+  REVIEWING: { text: '검토 중', tone: 'review' },
+  APPLIED: { text: '반영 완료', tone: 'ok' },
+  ON_HOLD: { text: '반영 보류', tone: 'warn' },
+};
+
 export function statusBadges(r) {
   if (r.status === 'CLOSED') return [{ text: '종료', tone: 'closed' }];
   const badges = [{ text: '진행 중', tone: 'open' }];

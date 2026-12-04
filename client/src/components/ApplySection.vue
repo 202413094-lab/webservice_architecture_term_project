@@ -7,7 +7,7 @@ import { applications } from '../api.js';
 import { APPLICATION_STATUS, formatDateTime } from '../format.js';
 
 const props = defineProps({ recruitment: { type: Object, required: true } });
-const emit = defineEmits(['changed']);
+const emit = defineEmits(['changed', 'status']);
 const route = useRoute();
 const mine = ref(null);
 const loaded = ref(false);
@@ -22,6 +22,8 @@ async function load() {
   finally { loaded.value = true; }
 }
 watch(() => [props.recruitment.id, session.user?.id], load, { immediate: true });
+// 상세 화면이 승인 여부를 알아야 피드백 상자를 보여 줄 수 있다
+watch(() => mine.value?.status ?? null, (status) => emit('status', status), { immediate: true });
 
 // 신청을 받지 않는 이유 (서버 409 사유와 같은 문구)
 const blockedReason = computed(() => {
@@ -69,7 +71,7 @@ function cancel() {
         <span class="badge" :class="APPLICATION_STATUS[mine.status].tone">{{ APPLICATION_STATUS[mine.status].text }}</span>
         <small class="muted">{{ formatDateTime(mine.updatedAt) }}</small>
         <p v-if="mine.status === 'PENDING'">모집자의 승인을 기다리고 있습니다.</p>
-        <p v-else-if="mine.status === 'APPROVED'">승인되었습니다. 테스트에 참여해 주세요.</p>
+        <p v-else-if="mine.status === 'APPROVED'">승인되었습니다. 테스트에 참여하고 아래에서 피드백을 제출해 주세요.</p>
         <p v-else-if="mine.status === 'REJECTED'" class="reject-reason">거절 사유: {{ mine.rejectReason }}</p>
         <p v-else-if="mine.status === 'CANCELLED'">신청을 취소했습니다.</p>
       </div>

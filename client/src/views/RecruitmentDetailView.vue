@@ -5,6 +5,8 @@ import { recruitments, isAuthor } from '../api.js';
 import { formatDateTime, statusBadges } from '../format.js';
 import ApplySection from '../components/ApplySection.vue';
 import ApplicantList from '../components/ApplicantList.vue';
+import FeedbackSection from '../components/FeedbackSection.vue';
+import FeedbackBoard from '../components/FeedbackBoard.vue';
 
 const props = defineProps({ id: { type: String, required: true } });
 const router = useRouter();
@@ -12,6 +14,7 @@ const r = ref(null);
 const error = ref('');
 const notice = ref('');
 const busy = ref(false);
+const myApplicationStatus = ref(null);
 
 async function load() {
   error.value = '';
@@ -84,10 +87,20 @@ function remove() {
     </div>
     <p v-else-if="mine" class="muted">종료된 모집글은 수정하거나 다시 열 수 없습니다.</p>
   </article>
-  <article v-if="r && mine" class="card">
-    <ApplicantList :recruitment="r" @changed="refresh" />
-  </article>
-  <article v-else-if="r" class="card">
-    <ApplySection :recruitment="r" @changed="refresh" />
-  </article>
+  <template v-if="r && mine">
+    <article class="card">
+      <ApplicantList :recruitment="r" @changed="refresh" />
+    </article>
+    <article class="card">
+      <FeedbackBoard :recruitment="r" />
+    </article>
+  </template>
+  <template v-else-if="r">
+    <article class="card">
+      <ApplySection :recruitment="r" @changed="refresh" @status="myApplicationStatus = $event" />
+    </article>
+    <article v-if="myApplicationStatus === 'APPROVED'" class="card">
+      <FeedbackSection :recruitment="r" />
+    </article>
+  </template>
 </template>
