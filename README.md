@@ -1,0 +1,83 @@
+# 게임 테스트 모집·피드백 관리 서비스
+
+웹서비스 설계 텀프로젝트 · 202413094 장환희
+
+게임 개발자가 테스트 모집글을 올려 참가자를 승인하면, 승인된 테스터가 피드백을 제출하고 개발자가 검토·반영 결과를 기록하는 서비스.
+
+> 진행 상황: 1단계(회원가입·로그인, 모집글 작성·수정·종료·삭제)까지 구현. 신청·승인·피드백은 개발 중. 전체 계획은 [docs/plan.md](docs/plan.md).
+
+## 기술
+
+Vue 3 + Vite · Node.js 24 + Express 5 · SQLite (`node:sqlite`) · JWT · 테스트 `node:test`
+
+## 구조
+
+| 폴더 | 내용 |
+| --- | --- |
+| `server/` | API 서버. 빌드된 화면(`client/dist`)도 같은 포트에서 제공 |
+| `client/` | Vue 화면 |
+| `docs/` | 계획서, 설계·검증 기록, AI 활용 기록 |
+
+## 실행 (Windows PowerShell, 저장소 최상위 기준)
+
+Node.js 24.x가 필요하다.
+
+```powershell
+cd client; npm ci; npm run build; cd ..
+```
+
+```powershell
+cd server; npm ci; npm start
+```
+
+접속: http://127.0.0.1:3000
+
+처음 실행하면 `server/data/app.sqlite`가 만들어지고 시연 데이터가 들어간다.
+
+### 환경변수
+
+`server/.env.example`을 `server/.env`로 복사해 값을 채운다. 모두 비워도 실행된다.
+
+| 이름 | 설명 |
+| --- | --- |
+| `JWT_SECRET` | JWT 서명 키(32자 이상). 비우면 `server/data/jwt-secret.txt`를 만들어 사용 |
+| `HOST` | 받을 주소. 다른 컴퓨터에서 접속하려면 `0.0.0.0` |
+| `PORT` | 포트 (기본 3000) |
+| `DB_PATH` | SQLite 파일 경로 (기본 `server/data/app.sqlite`) |
+| `SEED_DEMO` | `false`면 시연 데이터를 넣지 않음 |
+
+### 시연 계정
+
+| 이메일 | 용도 |
+| --- | --- |
+| `maker@demo.test` | 모집자 (모집글 2개 작성됨) |
+| `tester1@demo.test` | 테스터 |
+| `tester2@demo.test` | 테스터 |
+
+공통 비밀번호 `Demo!2026` — 시연용 공개 값이다.
+
+## DB 초기화
+
+서버를 끄고 실행한다. 모든 데이터가 지워지고 시연 데이터가 다시 들어간다.
+
+```powershell
+cd server; npm run db:reset
+```
+
+## 테스트
+
+```powershell
+cd server; npm test
+```
+
+임시 DB에서 실행되므로 실제 데이터에 영향이 없다. 결과 기록은 [docs/stage1-result.md](docs/stage1-result.md).
+
+## 개발 중 화면 자동 새로고침
+
+서버를 켠 상태에서 다른 터미널로:
+
+```powershell
+cd client; npm run dev
+```
+
+http://127.0.0.1:5173 에서 열리고 `/api`는 3000번 서버로 전달된다.

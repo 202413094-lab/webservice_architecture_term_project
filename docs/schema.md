@@ -1,6 +1,6 @@
 # 스키마 초안 — 규칙과 제약조건 대응표
 
-2026-11-28 · DDL: [schema.sql](schema.sql) · 기준: [plan.md](plan.md) 8장·9장 · 가정: [stage0-survey.md](stage0-survey.md) 4장
+2026-11-28 · DDL: [server/src/schema.sql](../server/src/schema.sql) (1단계에서 docs/에서 옮김, 서버가 이 파일을 직접 읽음) · 기준: [plan.md](plan.md) 8장·9장 · 가정: [stage0-survey.md](stage0-survey.md) 4장
 
 ## 1. 검사 위치를 나누는 기준
 
