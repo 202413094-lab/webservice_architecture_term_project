@@ -93,6 +93,17 @@ small, .muted { color: #61718a; }
 .memo-form textarea { min-height: 70px; }
 .tabs { flex-wrap: wrap; }
 
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; padding: 14px 18px; }
+.toolbar label { margin: 0; }
+.toolbar .search { flex: 1 1 240px; }
+.toolbar select { display: block; margin-top: 6px; border: 1px solid #b9c5d6; border-radius: 7px; padding: 9px 10px; font: inherit; background: white; }
+.toolbar .check { display: flex; align-items: center; gap: 6px; padding-bottom: 10px; font-weight: 600; }
+.toolbar .check input { width: auto; margin: 0; }
+.result-count { margin: 0 0 8px; font-size: 14px; }
+.list.stale { opacity: 0.55; }
+.empty { text-align: center; }
+.pager-end { text-align: center; font-size: 13px; margin-top: 4px; }
+
 @media (max-width: 640px) {
   .row { grid-template-columns: 1fr; }
   main { padding: 20px 14px; }

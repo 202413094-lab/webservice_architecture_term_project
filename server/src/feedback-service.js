@@ -127,6 +127,9 @@ export function createFeedbackService(db, feedbacks, applications, recruitments,
       });
     },
 
+    // 내 활동: 내가 쓴 피드백 전체 (‘삭제’ 제외)
+    listMine: (actor) => feedbacks.byAuthor(actor.id),
+
     history(actor, id) {
       const f = loadFeedback(id);
       if (f.authorId !== actor.id && f.recruiterId !== actor.id) throw forbidden('피드백 작성자와 모집자만 이력을 볼 수 있습니다.');

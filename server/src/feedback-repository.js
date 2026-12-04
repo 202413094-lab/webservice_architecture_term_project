@@ -15,6 +15,7 @@ export function createFeedbackRepository(db) {
     byRecruitment: db.prepare(`SELECT ${columns} ${from} WHERE f.recruitment_id = ? AND f.status <> 'DELETED' ORDER BY f.id DESC`),
     byRecruitmentAndAuthor: db.prepare(`SELECT ${columns} ${from}
       WHERE f.recruitment_id = ? AND f.author_id = ? AND f.status <> 'DELETED' ORDER BY f.id DESC`),
+    byAuthor: db.prepare(`SELECT ${columns} ${from} WHERE f.author_id = ? AND f.status <> 'DELETED' ORDER BY f.updated_at DESC, f.id DESC`),
     insert: db.prepare('INSERT INTO feedbacks (recruitment_id, author_id, content) VALUES (?, ?, ?)'),
     setContent: db.prepare(`UPDATE feedbacks SET content = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`),
     setStatus: db.prepare(`UPDATE feedbacks SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`),
@@ -29,6 +30,7 @@ export function createFeedbackRepository(db) {
     get: (id) => q.get.get(id),
     byRecruitment: (recruitmentId) => q.byRecruitment.all(recruitmentId),
     byRecruitmentAndAuthor: (recruitmentId, authorId) => q.byRecruitmentAndAuthor.all(recruitmentId, authorId),
+    byAuthor: (authorId) => q.byAuthor.all(authorId),
     history: (id) => q.history.all(id),
     insert(recruitmentId, authorId, content) {
       const id = Number(q.insert.run(recruitmentId, authorId, content).lastInsertRowid);

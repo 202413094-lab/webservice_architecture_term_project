@@ -3,6 +3,7 @@
 import { badInput, conflict, forbidden, missing } from './errors.js';
 import { inTransaction, nowIso } from './db.js';
 import { readFields, text, integer, dateTime } from './validate.js';
+import { SORT_KEYS } from './recruitment-repository.js';
 
 export const CLOSE_REJECT_REASON = '모집 종료';
 
@@ -29,15 +30,24 @@ export function createRecruitmentService(db, repo, { now = nowIso } = {}) {
   }
 
   return {
-    // 1단계: 최신순 + 페이지만. 검색·정렬·필터는 4단계에서 추가 (계획서 10장)
-    list({ page = 1, limit = 10 } = {}) {
+    // 검색(제목+게임명)·정렬(최신순, 마감 임박순)·‘신청 가능한 글만’ 필터·페이지 (9장 #15, 가정 A11)
+    list({ page = 1, limit = 10, search = '', sort = 'latest', available = false } = {}) {
+      const at = now();
       const size = Math.min(Math.max(1, limit), 50);
-      const totalCount = repo.count();
+      const term = typeof search === 'string' ? search.trim() : '';
+      if ([...term].length > 100) throw badInput('검색어는 100자 이하여야 합니다.');
+      const filter = { search: term, sort: SORT_KEYS.includes(sort) ? sort : 'latest', available: Boolean(available) };
+      const totalCount = repo.count(filter, at);
       const totalPages = Math.max(1, Math.ceil(totalCount / size));
       const safePage = Math.min(Math.max(1, page), totalPages); // 실습 2: 범위를 넘은 page는 마지막 페이지로
-      const items = repo.page(size, (safePage - 1) * size, now());
-      return { items, meta: { page: safePage, limit: size, totalCount, totalPages, hasNext: safePage < totalPages, hasPrev: safePage > 1 } };
+      const items = repo.page(filter, size, (safePage - 1) * size, at);
+      return {
+        items,
+        meta: { page: safePage, limit: size, totalCount, totalPages, hasNext: safePage < totalPages, hasPrev: safePage > 1, ...filter },
+      };
     },
+
+    listMine: (actor) => repo.byAuthor(actor.id, now()),
 
     get: (id) => load(id, now()),
 
