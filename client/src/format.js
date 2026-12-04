@@ -18,6 +18,13 @@ export function fromLocalInput(value) {
   return Number.isNaN(d.getTime()) ? value : d.toISOString();
 }
 
+export const APPLICATION_STATUS = {
+  PENDING: { text: '승인 대기', tone: 'open' },
+  APPROVED: { text: '승인', tone: 'ok' },
+  REJECTED: { text: '거절', tone: 'warn' },
+  CANCELLED: { text: '취소', tone: 'closed' },
+};
+
 export function statusBadges(r) {
   if (r.status === 'CLOSED') return [{ text: '종료', tone: 'closed' }];
   const badges = [{ text: '진행 중', tone: 'open' }];

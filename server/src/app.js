@@ -1,11 +1,13 @@
 // 출처: 과제 2 src/app.js (createApp 구조, emptyBody, Cache-Control, 오류 응답 형식), 과제 1 app.js (201 + Location, 204 삭제)
-// 변경: 회원가입·모집글 라우트 새로 작성, Vue 빌드 결과를 같은 서버에서 제공 (가정 A1)
+// 변경: 회원가입·모집글·참가 신청 라우트 새로 작성, Vue 빌드 결과를 같은 서버에서 제공 (가정 A1)
 import express from 'express';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createAuth } from './auth.js';
 import { createRecruitmentRepository } from './recruitment-repository.js';
 import { createRecruitmentService } from './recruitment-service.js';
+import { createApplicationRepository } from './application-repository.js';
+import { createApplicationService } from './application-service.js';
 import { AppError, badInput, missing } from './errors.js';
 import { positiveId } from './validate.js';
 
@@ -27,7 +29,10 @@ const queryInt = (value, fallback) => {
 export function createApp({ db, secret, clientDir = defaultClientDir, now }) {
   const app = express();
   const auth = createAuth(db, secret);
-  const recruitments = createRecruitmentService(db, createRecruitmentRepository(db), now ? { now } : undefined);
+  const clock = now ? { now } : undefined;
+  const recruitmentRepo = createRecruitmentRepository(db);
+  const recruitments = createRecruitmentService(db, recruitmentRepo, clock);
+  const applications = createApplicationService(db, createApplicationRepository(db), recruitmentRepo, clock);
   const requireLogin = auth.middleware;
 
   app.disable('x-powered-by');
@@ -59,6 +64,34 @@ export function createApp({ db, secret, clientDir = defaultClientDir, now }) {
   app.delete('/api/recruitments/:id', requireLogin, (req, res) => {
     recruitments.remove(req.user, positiveId(req.params.id));
     res.status(204).end();
+  });
+
+  // 참가 신청 (2단계)
+  app.post('/api/recruitments/:id/applications', requireLogin, (req, res) => {
+    const id = positiveId(req.params.id);
+    emptyBody(req);
+    const { application, reapplied } = applications.apply(req.user, id);
+    res.status(reapplied ? 200 : 201).location(`/api/applications/${application.id}`).json(application);
+  });
+  app.get('/api/recruitments/:id/applications', requireLogin, (req, res) => {
+    res.json(applications.listForRecruitment(req.user, positiveId(req.params.id)));
+  });
+  app.get('/api/recruitments/:id/my-application', requireLogin, (req, res) => {
+    res.json(applications.mine(req.user, positiveId(req.params.id)));
+  });
+  app.get('/api/me/applications', requireLogin, (req, res) => res.json(applications.listMine(req.user)));
+  for (const action of ['approve', 'cancel']) {
+    app.post(`/api/applications/:id/${action}`, requireLogin, (req, res) => {
+      const id = positiveId(req.params.id);
+      emptyBody(req);
+      res.json(applications[action](req.user, id));
+    });
+  }
+  app.post('/api/applications/:id/reject', requireLogin, (req, res) => {
+    res.json(applications.reject(req.user, positiveId(req.params.id), req.body));
+  });
+  app.get('/api/applications/:id/history', requireLogin, (req, res) => {
+    res.json(applications.history(req.user, positiveId(req.params.id)));
   });
 
   app.use('/api', (_req, _res, next) => next(missing('API')));
