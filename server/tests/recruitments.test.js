@@ -62,7 +62,7 @@ test('목록: 최신순, 범위를 넘은 page는 마지막 페이지', async (t
   for (let i = 0; i < 3; i++) ids.push((await f.create('a', { title: `글 ${i}` })).id);
   const r = await f.request('/api/recruitments?page=99&limit=2');
   expect(r, 200);
-  assert.deepEqual(r.data.meta, { page: 2, limit: 2, totalCount: 3, totalPages: 2, hasNext: false, hasPrev: true });
+  assert.deepEqual(r.data.meta, { page: 2, limit: 2, totalCount: 3, totalPages: 2, hasNext: false, hasPrev: true, search: '', sort: 'latest', available: false });
   assert.deepEqual(r.data.items.map((x) => x.id), [ids[0]]);
   const first = await f.request('/api/recruitments?page=abc&limit=-1');
   assert.equal(first.data.meta.page, 1);

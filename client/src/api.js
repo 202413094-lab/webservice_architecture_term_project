@@ -40,7 +40,13 @@ export const auth = {
 };
 
 export const recruitments = {
-  list: (page = 1) => request(`/recruitments?page=${page}&limit=10`),
+  list: ({ page = 1, search = '', sort = 'latest', available = false } = {}) => {
+    const params = new URLSearchParams({ page, limit: 10, sort });
+    if (search) params.set('search', search);
+    if (available) params.set('available', 'true');
+    return request(`/recruitments?${params}`);
+  },
+  listMine: () => request('/me/recruitments'),
   get: (id) => request(`/recruitments/${id}`),
   create: (input) => request('/recruitments', { method: 'POST', body: input }),
   update: (id, input) => request(`/recruitments/${id}`, { method: 'PUT', body: input }),
@@ -60,6 +66,7 @@ export const applications = {
 
 export const feedbacks = {
   list: (recruitmentId) => request(`/recruitments/${recruitmentId}/feedbacks`),
+  listMine: () => request('/me/feedbacks'),
   submit: (recruitmentId, content) => request(`/recruitments/${recruitmentId}/feedbacks`, { method: 'POST', body: { content } }),
   edit: (id, content) => request(`/feedbacks/${id}`, { method: 'PUT', body: { content } }),
   remove: (id) => request(`/feedbacks/${id}`, { method: 'DELETE' }),

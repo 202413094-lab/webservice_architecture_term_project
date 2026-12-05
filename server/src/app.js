@@ -50,8 +50,18 @@ export function createApp({ db, secret, clientDir = defaultClientDir, now }) {
   app.get('/api/me', requireLogin, (req, res) => res.json(req.user));
 
   app.get('/api/recruitments', (req, res) => {
-    res.json(recruitments.list({ page: queryInt(req.query.page, 1), limit: queryInt(req.query.limit, 10) }));
+    const { search, sort, available } = req.query;
+    res.json(recruitments.list({
+      page: queryInt(req.query.page, 1),
+      limit: queryInt(req.query.limit, 10),
+      search: typeof search === 'string' ? search : '',
+      sort: typeof sort === 'string' ? sort : 'latest',
+      available: available === 'true' || available === '1',
+    }));
   });
+  // 내 활동 (4단계, 9장 #16): 내가 올린 모집글, 내 신청(2단계), 내 피드백
+  app.get('/api/me/recruitments', requireLogin, (req, res) => res.json(recruitments.listMine(req.user)));
+  app.get('/api/me/feedbacks', requireLogin, (req, res) => res.json(feedbacks.listMine(req.user)));
   app.get('/api/recruitments/:id', (req, res) => res.json(recruitments.get(positiveId(req.params.id))));
   app.post('/api/recruitments', requireLogin, (req, res) => {
     const r = recruitments.create(req.user, req.body);
