@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="540" viewBox="0 0 1120 540" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
+  <!-- 그림 2. 피드백 처리 상태전이도 (계획서 7장) -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .state { fill: #EEF3FB; stroke: #2F5597; stroke-width: 2; }
+      .start { fill: #F4F4F4; stroke: #888; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .final { fill: none; stroke: #2F5597; stroke-width: 1.5; }
+      .name { font-size: 17px; font-weight: bold; fill: #1F3864; text-anchor: middle; dominant-baseline: middle; }
+      .startname { font-size: 16px; fill: #555; text-anchor: middle; dominant-baseline: middle; }
+      .edge { fill: none; stroke: #333; stroke-width: 1.8; marker-end: url(#arrow); }
+      .act { font-size: 14px; font-weight: bold; fill: #222; }
+      .cond { font-size: 12.5px; fill: #555; }
+      .note { font-size: 12.5px; fill: #444; }
+    </style>
+  </defs>
+  <rect width="1120" height="540" fill="#fff"/>
+
+  <!-- 상태 -->
+  <rect class="start" x="35" y="215" width="150" height="50" rx="25"/>
+  <text class="startname" x="110" y="240">등록 전</text>
+
+  <rect class="state" x="345" y="215" width="150" height="50" rx="10"/>
+  <text class="name" x="420" y="240">접수</text>
+
+  <rect class="state" x="345" y="425" width="150" height="50" rx="10"/>
+  <rect class="final" x="350" y="430" width="140" height="40" rx="7"/>
+  <text class="name" x="420" y="450">삭제</text>
+
+  <rect class="state" x="645" y="215" width="150" height="50" rx="10"/>
+  <text class="name" x="720" y="240">검토 중</text>
+
+  <rect class="state" x="645" y="425" width="150" height="50" rx="10"/>
+  <rect class="final" x="650" y="430" width="140" height="40" rx="7"/>
+  <text class="name" x="720" y="450">반영 완료</text>
+
+  <rect class="state" x="935" y="215" width="150" height="50" rx="10"/>
+  <text class="name" x="1010" y="240">반영 보류</text>
+
+  <!-- 등록 전 → 접수 -->
+  <path class="edge" d="M185,240 L343,240"/>
+  <text x="264" y="196" text-anchor="middle" class="act">승인 테스터가 제출</text>
+  <text x="264" y="216" text-anchor="middle" class="cond">해당 글 승인자 · 글 종료 전</text>
+
+  <!-- 접수 자기 전이 -->
+  <path class="edge" d="M385,215 C385,140 455,140 455,213"/>
+  <text x="420" y="112" text-anchor="middle" class="act">작성자가 본문 수정</text>
+  <text x="420" y="131" text-anchor="middle" class="cond">글 종료 전</text>
+
+  <!-- 접수 → 삭제 -->
+  <path class="edge" d="M420,265 L420,423"/>
+  <text x="408" y="335" text-anchor="end" class="act">작성자가 삭제</text>
+  <text x="408" y="354" text-anchor="end" class="cond">글 종료 전</text>
+  <text x="408" y="372" text-anchor="end" class="cond">행은 남기고 화면에서 숨김</text>
+
+  <!-- 접수 → 검토 중 -->
+  <path class="edge" d="M495,240 L643,240"/>
+  <text x="570" y="226" text-anchor="middle" class="act">모집자가 검토 시작</text>
+
+  <!-- 검토 중 → 반영 완료 -->
+  <path class="edge" d="M720,265 L720,423"/>
+  <text x="732" y="350" class="act">모집자가 반영 결정</text>
+
+  <!-- 검토 중 ↔ 반영 보류 -->
+  <path class="edge" d="M795,228 L933,228"/>
+  <text x="865" y="214" text-anchor="middle" class="act">모집자가 보류</text>
+  <path class="edge" d="M935,252 L797,252"/>
+  <text x="865" y="276" text-anchor="middle" class="act">모집자가 재검토</text>
+
+  <!-- 범례·주석 -->
+  <rect x="35" y="502" width="26" height="18" rx="4" class="state"/>
+  <rect x="38" y="505" width="20" height="12" rx="3" class="final"/>
+  <text x="70" y="516" class="note">끝 상태</text>
+  <text x="1085" y="498" text-anchor="end" class="note">‘검토 중’ → ‘접수’로 되돌리는 전이는 없다 · 글 종료 후에도 모집자는 계속 처리할 수 있다</text>
+  <text x="1085" y="518" text-anchor="end" class="note">그림에 없는 전이는 서버가 거절한다 (409)</text>
+</svg>

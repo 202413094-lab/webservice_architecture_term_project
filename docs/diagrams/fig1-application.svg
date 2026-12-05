@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
+  <!-- 그림 1. 참가 신청 상태전이도 (계획서 7장) -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .state { fill: #EEF3FB; stroke: #2F5597; stroke-width: 2; }
+      .start { fill: #F4F4F4; stroke: #888; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .final { fill: none; stroke: #2F5597; stroke-width: 1.5; }
+      .name { font-size: 17px; font-weight: bold; fill: #1F3864; text-anchor: middle; dominant-baseline: middle; }
+      .startname { font-size: 16px; fill: #555; text-anchor: middle; dominant-baseline: middle; }
+      .edge { fill: none; stroke: #333; stroke-width: 1.8; marker-end: url(#arrow); }
+      .act { font-size: 14px; font-weight: bold; fill: #222; }
+      .cond { font-size: 12.5px; fill: #555; }
+      .note { font-size: 12.5px; fill: #444; }
+    </style>
+  </defs>
+  <rect width="1000" height="560" fill="#fff"/>
+
+  <!-- 상태 -->
+  <rect class="start" x="35" y="225" width="150" height="50" rx="25"/>
+  <text class="startname" x="110" y="250">신청 전</text>
+
+  <rect class="state" x="365" y="225" width="150" height="50" rx="10"/>
+  <text class="name" x="440" y="250">승인 대기</text>
+
+  <rect class="state" x="775" y="85" width="150" height="50" rx="10"/>
+  <rect class="final" x="780" y="90" width="140" height="40" rx="7"/>
+  <text class="name" x="850" y="110">승인</text>
+
+  <rect class="state" x="775" y="305" width="150" height="50" rx="10"/>
+  <rect class="final" x="780" y="310" width="140" height="40" rx="7"/>
+  <text class="name" x="850" y="330">거절</text>
+
+  <rect class="state" x="365" y="455" width="150" height="50" rx="10"/>
+  <text class="name" x="440" y="480">취소</text>
+
+  <!-- 신청 전 → 승인 대기 -->
+  <path class="edge" d="M185,250 L363,250"/>
+  <text x="275" y="182" text-anchor="middle"><tspan class="act">회원이 신청</tspan></text>
+  <text x="275" y="203" text-anchor="middle" class="cond">진행 중 · 신청 마감 전</text>
+  <text x="275" y="221" text-anchor="middle" class="cond">정원 남음 · 본인 글 아님</text>
+
+  <!-- 승인 대기 → 승인 -->
+  <path class="edge" d="M515,235 L773,116"/>
+  <text x="600" y="118" text-anchor="middle" class="act">모집자가 승인</text>
+  <text x="600" y="138" text-anchor="middle" class="cond">정원 남음 · 신청 마감 전</text>
+
+  <!-- 승인 대기 → 거절 (모집자) -->
+  <path class="edge" d="M515,260 L773,320"/>
+  <text x="668" y="246" text-anchor="middle" class="act">모집자가 거절</text>
+  <text x="668" y="264" text-anchor="middle" class="cond">거절 사유 필수 · 신청자에게 표시</text>
+
+  <!-- 승인 대기 → 거절 (글 종료) -->
+  <path class="edge" d="M490,275 Q650,420 788,357"/>
+  <text x="705" y="405" text-anchor="middle" class="act">글 종료 시 일괄 거절</text>
+  <text x="705" y="424" text-anchor="middle" class="cond">사유: 모집 종료</text>
+
+  <!-- 승인 대기 ↔ 취소 -->
+  <path class="edge" d="M418,275 L418,453"/>
+  <text x="408" y="372" text-anchor="end" class="act">신청자 본인이 취소</text>
+  <path class="edge" d="M462,455 L462,277"/>
+  <text x="474" y="378" class="act">신청자가 재신청</text>
+  <text x="474" y="397" class="cond">신청 조건 다시 검사</text>
+
+  <!-- 범례·주석 -->
+  <rect x="35" y="522" width="26" height="18" rx="4" class="state"/>
+  <rect x="38" y="525" width="20" height="12" rx="3" class="final"/>
+  <text x="70" y="536" class="note">끝 상태 (승인 취소·재신청 없음)</text>
+  <text x="965" y="536" text-anchor="end" class="note">그림에 없는 전이는 서버가 거절한다 (409)</text>
+</svg>
