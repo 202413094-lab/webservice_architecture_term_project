@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="540" viewBox="0 0 980 540" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
+  <!-- 그림 3. 모집글 상태전이도 (계획서 7장, 9장 #28~#31) -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .state { fill: #EEF3FB; stroke: #2F5597; stroke-width: 2; }
+      .start { fill: #F4F4F4; stroke: #888; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .final { fill: none; stroke: #2F5597; stroke-width: 1.5; }
+      .name { font-size: 17px; font-weight: bold; fill: #1F3864; text-anchor: middle; dominant-baseline: middle; }
+      .startname { font-size: 16px; fill: #555; text-anchor: middle; dominant-baseline: middle; }
+      .edge { fill: none; stroke: #333; stroke-width: 1.8; marker-end: url(#arrow); }
+      .act { font-size: 14px; font-weight: bold; fill: #222; }
+      .cond { font-size: 12.5px; fill: #555; }
+      .note { font-size: 12.5px; fill: #444; }
+    </style>
+  </defs>
+  <rect width="980" height="540" fill="#fff"/>
+
+  <!-- 상태 -->
+  <rect class="start" x="35" y="235" width="150" height="50" rx="25"/>
+  <text class="startname" x="110" y="260">등록 전</text>
+
+  <rect class="state" x="365" y="235" width="150" height="50" rx="10"/>
+  <text class="name" x="440" y="260">진행 중</text>
+
+  <rect class="state" x="745" y="235" width="150" height="50" rx="10"/>
+  <rect class="final" x="750" y="240" width="140" height="40" rx="7"/>
+  <text class="name" x="820" y="260">종료</text>
+
+  <rect class="state" x="365" y="435" width="150" height="50" rx="10"/>
+  <rect class="final" x="370" y="440" width="140" height="40" rx="7"/>
+  <text class="name" x="440" y="460">삭제 (행 제거)</text>
+
+  <!-- 등록 전 → 진행 중 -->
+  <path class="edge" d="M185,260 L363,260"/>
+  <text x="275" y="246" text-anchor="middle" class="act">로그인한 회원이 작성</text>
+
+  <!-- 진행 중 자기 전이 -->
+  <path class="edge" d="M405,235 C405,160 475,160 475,233"/>
+  <text x="440" y="96" text-anchor="middle" class="act">작성자가 수정</text>
+  <text x="440" y="116" text-anchor="middle" class="cond">마감 일시는 마감 전에만 변경 (지난 뒤 잠금)</text>
+  <text x="440" y="134" text-anchor="middle" class="cond">정원 ≥ 승인 인원</text>
+
+  <!-- 진행 중 → 종료 -->
+  <path class="edge" d="M515,260 L743,260"/>
+  <text x="630" y="246" text-anchor="middle" class="act">작성자가 테스트 종료</text>
+  <text x="630" y="284" text-anchor="middle" class="cond">승인 대기 신청 일괄 거절</text>
+  <text x="630" y="302" text-anchor="middle" class="cond">(사유: 모집 종료, 한 트랜잭션)</text>
+
+  <!-- 진행 중 → 삭제 -->
+  <path class="edge" d="M440,285 L440,433"/>
+  <text x="452" y="355" class="act">작성자가 삭제</text>
+  <text x="452" y="374" class="cond">신청 기록이 전혀 없을 때만</text>
+
+  <!-- 범례·주석 -->
+  <rect x="35" y="502" width="26" height="18" rx="4" class="state"/>
+  <rect x="38" y="505" width="20" height="12" rx="3" class="final"/>
+  <text x="70" y="516" class="note">끝 상태 (종료된 글은 다시 열 수 없음)</text>
+  <text x="945" y="478" text-anchor="end" class="note">신청 마감이 지나도 글은 ‘진행 중’, 신청만 막힌다</text>
+  <text x="945" y="498" text-anchor="end" class="note">종료 후 새 신청·피드백 제출 불가</text>
+  <text x="945" y="518" text-anchor="end" class="note">그림에 없는 전이는 서버가 거절한다 (409)</text>
+</svg>
