@@ -1,5 +1,6 @@
 // 출처: 과제 2 tests/helpers.js (임시 DB 파일, 포트 0 서버, request 헬퍼, snapshot 비교, t.after 정리)
-// 변경: 회원가입으로 계정 준비(role 없음), 다섯 테이블 snapshot, 신청 행 직접 삽입(신청 API는 2단계)
+// 변경: 회원가입으로 계정 준비(role 없음), 다섯 테이블 snapshot, 신청 행 직접 삽입(신청 API는 2단계),
+//       fetch가 막는 포트를 받으면 서버를 다시 띄움(12/10)
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,13 +18,31 @@ export const validRecruitment = (over = {}) => ({
   description: '첫 3층까지 플레이해 주세요.', capacity: 2, applyDeadline: inMs(7 * DAY), ...over,
 });
 
+// Node의 fetch는 보안상 일부 포트로는 요청을 보내지 않고 ‘bad port’로 실패한다 (Fetch 표준의 차단 포트 중 1024 이상).
+// Windows의 임시 포트 범위가 1024부터인 PC에서는 listen(0)이 이 포트를 줄 수 있어, 그때는 서버를 닫고 다시 띄운다.
+export const FETCH_BLOCKED_PORTS = new Set([
+  1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080,
+]);
+
+export async function listenOnFetchablePort(app, attempts = 20) {
+  for (let i = 0; i < attempts; i += 1) {
+    const server = app.listen(0, '127.0.0.1');
+    await new Promise((resolve, reject) => {
+      server.once('listening', resolve);
+      server.once('error', reject);
+    });
+    if (!FETCH_BLOCKED_PORTS.has(server.address().port)) return server;
+    await new Promise((resolve) => server.close(resolve));
+  }
+  throw new Error(`fetch로 접근할 수 있는 포트를 ${attempts}번 안에 받지 못했습니다.`);
+}
+
 export async function fixture(t, { accounts = ['a', 'b', 'c'] } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'termproject-test-'));
   const path = join(dir, 'test.sqlite');
   const secret = randomBytes(48).toString('hex');
   const db = openDb(path);
-  const server = createApp({ db, secret, clientDir: join(dir, 'no-client') }).listen(0, '127.0.0.1');
-  await new Promise((resolve) => server.once('listening', resolve));
+  const server = await listenOnFetchablePort(createApp({ db, secret, clientDir: join(dir, 'no-client') }));
   const base = `http://127.0.0.1:${server.address().port}`;
   let closed = false;
   async function stop() {
