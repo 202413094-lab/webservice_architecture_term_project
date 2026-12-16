@@ -54,13 +54,13 @@ cd server; npm ci; npm start
 | `tester1@demo.test` | 테스터 |
 | `tester2@demo.test` | 테스터 |
 
-공통 비밀번호 `Demo!2026` — 시연용 공개 값이다.
+비밀번호는 LMS 제출란에 적었다.
 
 ## 배포 (JCloud)
 
 접속 주소: **http://s.jedutools.io:43012**
 
-테스트 계정은 위의 [시연 계정](#시연-계정)과 같다 (모집자 `maker@demo.test`, 테스터 `tester1@demo.test`·`tester2@demo.test`, 비밀번호 `Demo!2026`).
+테스트 계정은 위의 [시연 계정](#시연-계정)과 같다 (모집자 `maker@demo.test`, 테스터 `tester1@demo.test`·`tester2@demo.test`).
 
 ### 배포 서버의 시연 데이터
 
